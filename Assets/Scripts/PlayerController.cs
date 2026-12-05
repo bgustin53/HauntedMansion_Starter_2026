@@ -32,7 +32,7 @@ namespace StealthGame
 
         void Start ()
         {
-            m_Animator = GetComponent<Animator> ();
+            m_Animator = GetComponentInChildren<Animator>();
             m_Rigidbody = GetComponent<Rigidbody> ();
             m_AudioSource = GetComponent<AudioSource> ();
       
