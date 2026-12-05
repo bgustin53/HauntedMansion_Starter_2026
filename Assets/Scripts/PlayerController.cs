@@ -1,47 +1,63 @@
-﻿using System.Collections;
+/*****************************************************************
+ * The script is attached to the Player
+ * Its purpose is to move the player while controlling player
+ * animations and footstep audio.
+ * 
+ * Bruce Gustin
+ * September 27, 2025
+ * Version 1.0
+ * ***************************************************************/
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace StealthGame
 {
-    public class PlayerMovement : MonoBehaviour
+    public class PlayerController : MonoBehaviour
     {
-        public InputAction MoveAction;
+        [SerializeField] private float walkSpeed = 1.0f;
+        [SerializeField] private float turnSpeed = 20f;
 
-        public float walkSpeed = 1.0f;
-        public float turnSpeed = 20f;
+        private float horizontalMovement;
+        private float verticalMovement;
+        private List<string> m_OwnedKeys = new();
 
         Animator m_Animator;
         Rigidbody m_Rigidbody;
         AudioSource m_AudioSource;
         Vector3 m_Movement;
         Quaternion m_Rotation = Quaternion.identity;
-    
-        // DEMO
-        private List<string> m_OwnedKeys = new();
+
+                
 
         void Start ()
         {
             m_Animator = GetComponent<Animator> ();
             m_Rigidbody = GetComponent<Rigidbody> ();
             m_AudioSource = GetComponent<AudioSource> ();
-        
-            MoveAction.Enable();
+      
         }
 
-        void FixedUpdate ()
+        private void FixedUpdate()
         {
-            var pos = MoveAction.ReadValue<Vector2>();
-        
-            float horizontal = pos.x;
-            float vertical = pos.y;
-        
-            m_Movement.Set(horizontal, 0f, vertical);
+            Move();
+        }
+
+        public void OnMovementInput(InputAction.CallbackContext ctx) => UpdateMoveDirection(ctx.ReadValue<Vector2>());
+
+        private void UpdateMoveDirection(Vector2 value)
+        {
+            horizontalMovement = value.x;
+            verticalMovement = value.y;
+        }
+
+        void Move ()
+        {
+            m_Movement.Set(horizontalMovement, 0f, verticalMovement);
             m_Movement.Normalize ();
 
-            bool hasHorizontalInput = !Mathf.Approximately (horizontal, 0f);
-            bool hasVerticalInput = !Mathf.Approximately (vertical, 0f);
+            bool hasHorizontalInput = !Mathf.Approximately (horizontalMovement, 0f);
+            bool hasVerticalInput = !Mathf.Approximately (verticalMovement, 0f);
             bool isWalking = hasHorizontalInput || hasVerticalInput;
             m_Animator.SetBool ("IsWalking", isWalking);
         
